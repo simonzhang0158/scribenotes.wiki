@@ -89,7 +89,7 @@ Fan out: 500/2/10=25
 Height of tree=⌈log<sub>25</sub>4,000⌉=3
 Cost= h+1=4
  
-## id is not key
+## Id Is Not Key Case:
 We need to know selectivity, the default selectivity is 5%.
                                                         
 Data pages=4,000*0.05=200 
@@ -97,7 +97,7 @@ Data pages=4,000*0.05=200
 cost=h+200=203
 
 
-## Secondary index case:
+## Secondary Index Case:
 Leaf pages: 20,000/25=800
 
 Height of tree=⌈log<sub>25</sub>800⌉=3
@@ -105,11 +105,11 @@ Height of tree=⌈log<sub>25</sub>800⌉=3
 Cost = h+1(leaf page)+1(disk)=5
 
 
-## π<sub>id</sub>𝜎<sub>id=10</sub>(T1) case:
+## π<sub>id</sub>𝜎<sub>id=10</sub>(T1) Case:
 Cost = h+1(leaf page)=4, since the we do not need the information from disk
 
 
-## Overflow pages case:
+## Overflow Pages Case:
 On average each bucket has 10 pages then the page we need to read in disk will be 10
 
 Cost = h+1(leaf page)+10(disk)=14
