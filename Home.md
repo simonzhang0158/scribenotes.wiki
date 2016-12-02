@@ -12,11 +12,11 @@ Recall definition of **Serializable**:
 
 For this example the end result should be equivalent to either
  
-(T1T2) 
+(T1,T2) 
 * T1:`R(A)``W(A)``W(A)`
 * T2: &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;`W(A)``R(A)`
 
-(T2T1) 
+(T2,T1) 
 * T2: `W(A)``R(A)`
 * T1: &emsp;&emsp;&emsp;&emsp;&emsp;`R(A)``W(A)``W(A)`
 
@@ -33,14 +33,14 @@ Outcome A=1
 
 *Note that T2.W(A) is called blind write since it is writing without reading.
 
-### T1T2:
+### T1,T2:
 * T1:`R(A=10)``W(A=1+10)``W(A=1+10)`
 * T2: &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;`W(A=10)``R(A=10)`
 
 Outcome A=10
 
 
-### T2T1:
+### T2,T1:
 * T1: &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;`R(A=10)``W(A=1+10)``W(A=1+10)`
 * T2: `W(A=10)``R(A=10)`
 
@@ -87,8 +87,11 @@ We can say T1 ≅ 4,000 pages
 
 
 ## How many pages we need to store T1 cost using index? 4
+
 Fan out: 500/2/10=25
+
 Height of tree=⌈log<sub>25</sub>4,000⌉=3
+
 Cost= h+1=4
  
 ## Id Is Not Key Case:
