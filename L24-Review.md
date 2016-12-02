@@ -1,4 +1,5 @@
 # Review Topic 1: Serializable
+In this example, we will check serializable and conflict serializable. As well as a not conflict serializable but serializable example.
 ## Example:
 * T1: `R(A)` `W(A)`&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;`W(A)`
 * T2: &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;`W(A)``R(A)`&emsp;
@@ -46,20 +47,23 @@ Outcome A=10
 
 Outcome A=11
 
-### Original is different from T1T2 and T2T1, therefore it is not serializable
+### Original is different from T1,T2 and T2,T1, therefore it is not serializable
 
 ## Conflict Serializable? NO
 
-Since we can find circle:
+Since there is a dependency cycle between T1 and T2, then it is not conflict serializable.  The cycle is from operation T1.W(A)<sub>1</sub> and T2.W(A) being in conflict, and operations T2.R(A) and T2.W(A)<sub>2</sub>  being in conflict.
 
-* T1: `R(A)``W(A)`&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;`W(A)`
+* T1: `R(A)``W(A)`<sub>1</sub> &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;`W(A)`<sub>2</sub>
 * T2: &emsp;&emsp;&emsp;&emsp;&emsp;`⇘``W(A)``R(A)``⇗`
 
 ## A Not Conflict Serializable But Serializable Example
-* T1: `W(A)`&emsp;&emsp;&emsp;`W(A)`
-* T2: &emsp;&emsp;&emsp;`R(A)`
+* T1: `W(A)`<sub>1</sub>&emsp;&emsp;&emsp;&emsp;&emsp;`W(A)`<sub>2</sub>
+* T2: &emsp;&emsp;&emsp;`⇘``R(A)``⇗`
 
+Since there is a dependency cycle between T1 and T2, then it is not conflict serializable. The cycle is from operation T1.W(A)<sub>1</sub> and T2.R(A) being in conflict, and operations T2.R(A) and T2.W(A)<sub>2</sub> being in conflict.
 
+However it is serializable. Since it is equivalent to T2,T1.
+ 
 
 
 
@@ -67,6 +71,8 @@ Since we can find circle:
 
 
 # Review Topic 2:
+In this example, we will cover access costs computing for a table in primary/secondary, candidate key/not candidate key, π<sub>id</sub>, and overflow page cases.
+## Setting:
 * Fill factor: 50%
 * DE size: 10 bytes
 * Tuple size: 50 bytes
@@ -76,45 +82,54 @@ Since we can find circle:
 * 𝜎<sub>id=10</sub>(T1) id is key
 
 ## How many pages we need to store T1? 4,000
+We first need to compute how many tuples one page can contain. Note that page size is 500 bytes with 50% fill factor, and tuple size is 50 bytes. Therefore the amount of tuples one page can contain is
+* 500/2/50=5 tuple/page
 
-500/2/50=5 tuple/page
+We have 20,000 tuples in total, so we need
+* 20k/5=4,000 pages
 
-20k/5=4k
+If we do not use index, then on average we need half of it which is 2,000.
 
-On average 2k if don't use index
+We can say T1 = 20,000 tuples ≅ 4,000 pages
 
-We can say T1 ≅ 4,000 pages
+## Index Case: 4
+We first need to find fan out to help us get the height of the tree. The size of index is DE size: 10 bytes and the page size is 500 bytes with 50% fill factor. Therefore
+* Fan out: 500/2/10=25 index/page
 
+Then we can use fan out to get the Height of tree
+* Height of tree=⌈log<sub>25</sub>4,000⌉=3
 
-## How many pages we need to store T1 cost using index? 4
-
-Fan out: 500/2/10=25
-
-Height of tree=⌈log<sub>25</sub>4,000⌉=3
-
-Cost= h+1=4
+The access cost will be the height plus one more leaf page:
+* Cost= h+1(leaf page)=4
  
-## Id Is Not Key Case:
+## Id Is Not Key Case: 203
 We need to know selectivity, the default selectivity is 5%.
-                                                        
-Data pages=4,000*0.05=200 
-* Note that the selectivity is on tuple but in this case we changed it into pages
-cost=h+200=203
+
+Note that the selectivity is defined as the number of output records / number of input records. The reason why we can use the selectivity also for page calculations is because the leaf pages are sorted (which is assumed by Primary B+ INDEX). If they were not, then it could be one page per tuple.
+
+We first compute how much leaf pages we need to read, note at above we computed that we need 4,000 pages in total. Thus 5% of it is:
+*  Data pages=4,000*0.05=200 pages
+
+The access cost will be the height plus the amount of leaf pages we need to read:
+* cost=h+200=203
 
 
-## Secondary Index Case:
-Leaf pages: 20,000/25=800
+## Secondary Index Case: 5
+At above we computed fan out is 25 and we have 20,000 tuples in total.
+* Leaf pages: 20,000/25=800
 
-Height of tree=⌈log<sub>25</sub>800⌉=3
+Therefore the new height of tree is:
+*new height of tree=⌈log<sub>25</sub>800⌉=3 (this is different from the previous one even they are both 3) 
 
-Cost = h+1(leaf page)+1(disk)=5
-
-
-## π<sub>id</sub>𝜎<sub>id=10</sub>(T1) Case:
-Cost = h+1(leaf page)=4, since the we do not need the information from disk
+The access cost will be the height plus one more leaf page and since we are in secondary case we need one more page on disk, note that this is under assumption that there is no overflow page (we covered overflow case below):
+* Cost = 3(new height)+1(leaf page)+1(disk)=5
 
 
-## Overflow Pages Case:
-On average each bucket has 10 pages then the page we need to read in disk will be 10
+## π<sub>id</sub>𝜎<sub>id=10</sub>(T1) Case: 4
+The difference between this problem and the previous one is that since we are only looking for the id which is the index we do not need the information from disk. Thus
+* Cost = 3(height)+1(leaf page)=4
 
-Cost = h+1(leaf page)+10(disk)=14
+
+## Overflow Pages Case: 14
+Assume on average each bucket has 10 pages, then the page we need to read in disk will be 10
+* Cost = 3(height)+1(leaf page)+10(disk)=14
