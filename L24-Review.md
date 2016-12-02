@@ -1,5 +1,5 @@
 # Review Topic 1: Serializable
-In this example, we will check serializable and conflict serializable. As well as a not conflict serializable but serializable example.
+We will show how to check serializable and conflict serializable for the examples. And we will give a not conflict serializable but serializable example.
 ## Example:
 * T1: `R(A)` `W(A)`&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;`W(A)`
 * T2: &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;`W(A)``R(A)`&emsp;
@@ -64,8 +64,8 @@ Since there is a dependency cycle between T1 and T2, then it is not conflict ser
 
 However it is serializable. Since it is equivalent to T2,T1.
  
-
-
+## A Summary of Serial sets
+* Serial ⊆ Conflict Serializable ⊆ Serializable
 
 
 
