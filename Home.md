@@ -1,12 +1,14 @@
 # Review Topic 1: Serializable
-Example:
+## Example:
 * T1: `R(A)` `W(A)`&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;`W(A)`
 * T2: &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;`W(A)``R(A)`&emsp;
 
 
 ## Serializable? NO
 
-Recall definition of Serializable: If execute the schedule the end state of the database is equivalent as some serial schedule.
+Recall definition of **Serializable**: 
+
+- If execute the schedule the end state of the database is equivalent as some serial schedule.
 
 For this example the end result should be equivalent to either
  
